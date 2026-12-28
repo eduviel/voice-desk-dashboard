@@ -29,4 +29,4 @@ The outlets work like buttons: they turn themselves off after a second. Turning 
 
 - The bridge uses port 5540, the only one Alexa looks at. Another Matter device on the same Pi would conflict with it.
 - New screens show up as new outlets, without pairing again.
-- To start over, remove the bridge in the Alexa app, stop the server, and delete `~/monitor/data/matter`.
+- To pair again, remove the bridge in the Alexa app. It gets a new code within seconds, which `npm run pair` shows.

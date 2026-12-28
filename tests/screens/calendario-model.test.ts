@@ -116,3 +116,10 @@ test.each([
 ])("at %s the clock reads %s in the calendar's time zone", (now, clock) => {
   expect(view([], new Date(now)).clock).toBe(clock);
 });
+
+test.each([
+  ["2026-12-29T00:00:00-03:00", "até amanhã 00:00"],
+  ["2027-01-12T18:00:00-03:00", "até 12 jan 18:00"],
+])("ongoing event ending on another day (%s) has a label short enough for its column", (end, when) => {
+  expect(view([dentist, timed("Plantão", "2026-12-28T08:00:00-03:00", end)]).upcoming[0]?.when).toBe(when);
+});

@@ -96,7 +96,8 @@ function toItem(entry: Entry, clock: ZoneClock, now: number, today: number): Ite
   let when = dayLabel(startDay, today);
   if (ongoing) {
     const endDay = clock.day(end);
-    when = `agora · até ${endDay === today ? "" : `${dayLabel(endDay, today)} `}${clock.time(end)}`;
+    // Shorter when the day is needed too, to fit the list's first column.
+    when = endDay === today ? `agora · até ${clock.time(end)}` : `até ${dayLabel(endDay, today)} ${clock.time(end)}`;
   } else if (!event.allDay) {
     when += ` ${clock.time(start)}`;
   }

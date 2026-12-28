@@ -28,6 +28,8 @@ interface GoogleEvent {
   summary?: string;
   start: GoogleTime;
   end: GoogleTime;
+  /** `self` marks the owner of the calendar being read. */
+  attendees?: { self?: boolean; responseStatus?: string }[];
 }
 
 class GoogleError extends Error {
@@ -94,9 +96,9 @@ export class GoogleSource implements CalendarSource {
       orderBy: "startTime",
       timeMin: new Date(firstOfMonth - DAYS_BEFORE_MONTH * DAY_MS).toISOString(),
       timeMax: new Date(now.getTime() + DAYS_AHEAD * DAY_MS).toISOString(),
-      fields: "nextPageToken,items(id,status,summary,start,end)",
+      fields: "nextPageToken,items(id,status,summary,start,end,attendees(self,responseStatus))",
     });
-    return items.filter((event) => event.status !== "cancelled").map(toCalendarEvent);
+    return items.filter(isAttending).map(toCalendarEvent);
   }
 
   async #list(params: Record<string, string>): Promise<{ items: GoogleEvent[]; syncToken: string }> {
@@ -121,6 +123,10 @@ export class GoogleSource implements CalendarSource {
   }
 }
 
+function isAttending({ status, attendees }: GoogleEvent): boolean {
+  return status !== "cancelled" && !attendees?.some((a) => a.self && a.responseStatus === "declined");
+}
+
 function toCalendarEvent({ id, summary, start, end }: GoogleEvent): CalendarEvent {
   return {
     id,
@@ -131,16 +137,25 @@ function toCalendarEvent({ id, summary, start, end }: GoogleEvent): CalendarEven
   };
 }
 
+type TokenClient = Pick<JWT, "getAccessToken">;
+
 /** Signs requests as a service account that can only read calendars shared with it. */
-export function googleRequest(keyFile: string): GoogleRequest {
-  let client: JWT | undefined;
-  const signIn = async () => {
-    client ??= await loadKey(keyFile);
+export function googleRequest(
+  keyFile: string,
+  { signIn = loadKey, timeoutMs = TIMEOUT_MS }: { signIn?: (keyFile: string) => Promise<TokenClient>; timeoutMs?: number } = {},
+): GoogleRequest {
+  let client: TokenClient | undefined;
+  const getToken = async () => {
+    client ??= await signIn(keyFile);
     return (await client.getAccessToken()).token;
   };
   return async (url) => {
-    const signal = AbortSignal.timeout(TIMEOUT_MS);
-    const token = await Promise.race([signIn(), timedOut(signal)]);
+    const signal = AbortSignal.timeout(timeoutMs);
+    const token = await Promise.race([getToken(), timedOut(signal)]).catch((error) => {
+      // The client would hand the same stuck sign-in to every later request.
+      client = undefined;
+      throw error;
+    });
     const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal });
     return { status: response.status, data: await response.json().catch(() => ({})) };
   };

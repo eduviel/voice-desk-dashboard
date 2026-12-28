@@ -25,7 +25,7 @@ export interface PairingCodes {
 
 export interface Bridge {
   endpoints: Map<string, Endpoint<typeof SwitchDevice>>;
-  pairingCodes: PairingCodes;
+  readonly pairingCodes: PairingCodes;
   close(): Promise<void>;
 }
 
@@ -64,6 +64,7 @@ export async function startBridge(options: BridgeOptions): Promise<Bridge> {
       nodeLabel: NAME,
     },
   });
+  const listeners: (() => void)[] = [];
   const timers = new Set<NodeJS.Timeout>();
   const endpoints: Bridge["endpoints"] = new Map();
   const close = async () => {
@@ -84,8 +85,9 @@ export async function startBridge(options: BridgeOptions): Promise<Bridge> {
       await aggregator.add(endpoint);
       const turnOff = () => endpoint.set({ onOff: { onOff: false } });
       await turnOff();
+      endpoints.set(id, endpoint);
 
-      endpoint.events.onOff.onOff$Changed.on((on: boolean) => {
+      const onChanged = (on: boolean) => {
         if (!on) return;
         const timer = setTimeout(() => {
           timers.delete(timer);
@@ -93,17 +95,40 @@ export async function startBridge(options: BridgeOptions): Promise<Bridge> {
         }, resetMs);
         timers.add(timer);
         options.onCommand(command).catch((error) => log(`Voice command ${id} failed: ${String(error)}`));
+      };
+      listeners.push(() => {
+        endpoint.events.onOff.onOff$Changed.off(onChanged);
+        endpoint.events.onOff.onOff$Changed.on(onChanged);
       });
-      endpoints.set(id, endpoint);
     }
 
+    let codes = readCodes(node);
+    const connect = async () => {
+      for (const listen of listeners) listen();
+      codes = readCodes(node);
+      await writeJson(join(dataDir, "pairing.json"), codes);
+    };
     await node.start();
-    const { manualPairingCode: manual, qrPairingCode: qr } = node.state.commissioning.pairingCodes;
-    const pairingCodes = { manual, qr };
-    await writeJson(join(dataDir, "pairing.json"), pairingCodes);
-    return { endpoints, pairingCodes, close };
+    await connect();
+    // Removing the bridge in the voice assistant's app resets the node: it comes
+    // back online with a new pairing code and without our listeners.
+    node.lifecycle.online.on(() => {
+      connect().catch((error) => log(`Could not recover after the Matter reset: ${String(error)}`));
+    });
+    return {
+      endpoints,
+      get pairingCodes() {
+        return codes;
+      },
+      close,
+    };
   } catch (error) {
     await close().catch(() => {});
     throw error;
   }
+}
+
+function readCodes(node: ServerNode): PairingCodes {
+  const { manualPairingCode: manual, qrPairingCode: qr } = node.state.commissioning.pairingCodes;
+  return { manual, qr };
 }

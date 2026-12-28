@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
-import { type GoogleRequest, GoogleSource } from "../../server/calendar/google.ts";
+import { expect, onTestFinished, test, vi } from "vitest";
+import { type GoogleRequest, googleRequest, GoogleSource } from "../../server/calendar/google.ts";
 
 type Reply = { status: number; data: any };
 const START = "2026-12-28T14:18:00-03:00";
@@ -137,4 +137,33 @@ test.each([
   expect(error?.message).toMatch(hint);
   expect(error?.message).toContain(String(status));
   expect(error?.message).not.toMatch(/example\.com|Dentista/);
+});
+
+test("invitations the owner declined are left out; other people's answers do not matter", async () => {
+  const invited = (id: string, ...attendees: object[]) => ({ ...dentist, id, attendees });
+  const { source, calls } = setup({
+    sync: [token("t1")],
+    window: [
+      list(
+        invited("declined", { self: true, responseStatus: "declined" }),
+        invited("accepted", { self: true, responseStatus: "accepted" }, { responseStatus: "declined" }),
+        invited("unanswered", { self: true, responseStatus: "needsAction" }),
+      ),
+    ],
+  });
+  expect((await source.fetch()).map((e) => e.id)).toEqual(["accepted", "unanswered"]);
+  expect(calls.at(-1)!.url.searchParams.get("fields")).toContain("attendees(self,responseStatus)");
+});
+
+test("a sign-in that hangs is abandoned, and the next request starts a new one", async () => {
+  vi.stubGlobal("fetch", async () => new Response('{"items":[]}'));
+  onTestFinished(() => void vi.unstubAllGlobals());
+  const hanging = { getAccessToken: () => new Promise<never>(() => {}) };
+  const working = { getAccessToken: async () => ({ token: "abc" }) };
+  const signIn = vi.fn().mockResolvedValueOnce(hanging).mockResolvedValue(working);
+  const request = googleRequest("key.json", { signIn, timeoutMs: 30 });
+  await expect(request("https://example.com")).rejects.toThrow(/timed out/);
+  expect((await request("https://example.com")).status).toBe(200);
+  await request("https://example.com");
+  expect(signIn).toHaveBeenCalledTimes(2);
 });

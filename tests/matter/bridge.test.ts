@@ -1,5 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
+import type { ServerNode } from "@matter/main";
 import { expect, onTestFinished, test, vi } from "vitest";
 import type { Command } from "../../server/core/core.ts";
 import { type Bridge, startBridge } from "../../server/matter/bridge.ts";
@@ -85,4 +86,19 @@ test("each installation gets its own pairing code, saved for the owner only", as
   expect(second.bridge.pairingCodes.manual).not.toBe(first.bridge.pairingCodes.manual);
   // 34970112332 is the public example code (passcode 20202021, discriminator 3840).
   expect([first.bridge.pairingCodes.manual, second.bridge.pairingCodes.manual]).not.toContain("34970112332");
+});
+
+test("after being removed from the voice assistant, it can be paired again without a restart", async () => {
+  const { bridge, onCommand, dir } = await start();
+  const before = bridge.pairingCodes.manual;
+  // matter.js does this when the last controller removes the device.
+  await (bridge.endpoints.get("rest")!.owner!.owner as ServerNode).erase();
+  await vi.waitFor(async () => {
+    expect(bridge.pairingCodes.manual).not.toBe(before);
+    expect(JSON.parse(await readFile(join(dir, "pairing.json"), "utf8"))).toEqual(bridge.pairingCodes);
+  });
+  await turn(bridge, "rest", true);
+  await vi.waitFor(() => expect(isOn(bridge, "rest")).toBe(false));
+  expect(onCommand.mock.calls).toEqual([[{ type: "rest" }]]);
+  expect(bridge.endpoints.get("rest")!.state.bridgedDeviceBasicInformation.nodeLabel).toBe("Descansar");
 });
