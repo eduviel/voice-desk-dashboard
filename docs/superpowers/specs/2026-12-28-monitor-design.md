@@ -111,7 +111,7 @@ O estado é salvo em disco. Se o RPi reiniciar durante o descanso, continua em d
 
 ### Monitor
 
-Um módulo isolado liga e desliga a saída de vídeo do RPi. No PC, uma versão simulada só registra a ação. Se o aparelho mostrar "sem sinal" em vez de apagar, a solução provisória é uma tela preta, e a definitiva seria cortar a energia com relé ou tomada inteligente.
+O Yieqin mostra uma tela azul de "sem sinal" quando o vídeo é cortado e não aceita comandos pelo HDMI (ver `docs/hardware-validation.md`). Por isso, no descanso o sinal continua ativo e a página fica toda preta; a luz de fundo permanece acesa. O núcleo mantém um ponto de extensão para, no futuro, cortar a energia com relé ou tomada inteligente. O sistema não pode apagar a tela sozinho.
 
 ### Segurança e privacidade
 
