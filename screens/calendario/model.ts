@@ -11,6 +11,8 @@ export interface Item {
 export interface View {
   clock: string;
   highlight: Item | null;
+  /** Shown in place of the highlight when there is none. */
+  emptyMessage: string;
   upcoming: Item[];
   month: { title: string; weeks: (number | null)[][]; today: number; busyDays: number[] };
   staleNotice: string | null;
@@ -60,6 +62,7 @@ export function buildView(snapshot: CalendarSnapshot, now: Date): View {
   return {
     clock: clock.time(time),
     highlight: highlight && item(highlight),
+    emptyMessage: snapshot.updatedAt === null ? "Agenda indisponível" : "Nada agendado",
     upcoming: entries.filter((e) => e !== highlight).slice(0, MAX_UPCOMING).map(item),
     month: buildMonth(all, today),
     staleNotice: staleNotice(snapshot.updatedAt, time),

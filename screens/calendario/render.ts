@@ -3,7 +3,7 @@ import type { Item, View } from "./model.ts";
 export function render(root: HTMLElement, view: View): void {
   root.replaceChildren(
     element("main", "", [
-      highlight(view.highlight),
+      highlight(view.highlight, view.emptyMessage),
       element("ul", "upcoming", view.upcoming.map(row)),
       ...(view.staleNotice ? [element("p", "stale", view.staleNotice)] : []),
     ]),
@@ -11,8 +11,8 @@ export function render(root: HTMLElement, view: View): void {
   );
 }
 
-function highlight(item: Item | null): HTMLElement {
-  if (!item) return element("section", "highlight empty", [element("h1", "title", "Nada agendado")]);
+function highlight(item: Item | null, emptyMessage: string): HTMLElement {
+  if (!item) return element("section", "highlight empty", [element("h1", "title", emptyMessage)]);
   return element("section", "highlight", [
     element("p", "label", item.ongoing ? "Agora" : "Próximo"),
     element("h1", "title", item.title),

@@ -44,3 +44,9 @@ test("shows the current time", () => {
   show();
   expect(document.querySelector(".clock")?.textContent).toBe("14:18");
 });
+
+test("does not claim the day is free before the calendar was ever read", () => {
+  show(undefined, null);
+  expect(document.body.textContent).toContain("Agenda indisponível");
+  expect(document.body.textContent).not.toContain("Nada agendado");
+});
