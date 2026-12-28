@@ -1,0 +1,13 @@
+# Secrets and personal data: never commit
+.env
+.env.*
+!.env.example
+secrets/
+data/
+*.log
+
+# Generated
+node_modules/
+dist/
+coverage/
+.superpowers/
