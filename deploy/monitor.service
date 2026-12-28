@@ -3,6 +3,8 @@ Description=Monitor dashboard server
 StartLimitIntervalSec=0
 
 [Service]
+# Keeps saved events and Matter keys readable only by this user.
+UMask=0077
 WorkingDirectory=%h/monitor
 ExecStart=/usr/bin/env node --env-file-if-exists=.env server/main.ts
 Restart=always

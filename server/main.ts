@@ -7,6 +7,7 @@ import { loadConfig } from "./config.ts";
 import { Core } from "./core/core.ts";
 import { SimulatedDisplay } from "./display/display.ts";
 import { buildApp } from "./http/app.ts";
+import type { Bridge } from "./matter/bridge.ts";
 import { discoverScreens } from "./screens.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -47,9 +48,27 @@ const app = buildApp({
 await app.listen({ host: config.host, port: config.port });
 console.log(`Monitor running at http://localhost:${config.port}${config.demo ? " (demo)" : ""}`);
 
+let bridge: Bridge | undefined;
+if (config.matter) {
+  try {
+    // Loaded only when used: the library is large and the demo does not need it.
+    const { startBridge } = await import("./matter/bridge.ts");
+    const { buildSwitches } = await import("./matter/switches.ts");
+    bridge = await startBridge({
+      switches: buildSwitches(screens),
+      onCommand: (command) => core.execute(command),
+      dataDir: config.dataDir,
+    });
+    console.log("Matter bridge ready. To pair it: npm run pair");
+  } catch (error) {
+    // The dashboard is still useful without voice commands.
+    console.error(`Matter bridge failed to start: ${String(error)}`);
+  }
+}
+
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     calendar.stop();
-    void app.close().then(() => process.exit(0));
+    void Promise.allSettled([app.close(), bridge?.close()]).then(() => process.exit(0));
   });
 }

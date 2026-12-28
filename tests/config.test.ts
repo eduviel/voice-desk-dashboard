@@ -3,7 +3,7 @@ import { loadConfig } from "../server/config.ts";
 
 test("defaults", () => {
   expect(loadConfig({}, [])).toEqual({
-    host: "0.0.0.0", port: 8080, dataDir: "./data", token: undefined, timezone: "America/Sao_Paulo", demo: false,
+    host: "0.0.0.0", port: 8080, dataDir: "./data", token: undefined, timezone: "America/Sao_Paulo", demo: false, matter: false,
   });
 });
 
@@ -21,6 +21,12 @@ test("demo ignores personal settings and stays on this computer", () => {
 
 test.each([{ PORT: "abc" }, { PORT: "70000" }, { TIMEZONE: "Mars/Base" }])("rejects %j by name", (env) => {
   expect(() => loadConfig(env, [])).toThrow(Object.keys(env)[0]);
+});
+
+test("Matter is opt-in and never runs in the demo", () => {
+  expect(loadConfig({}, []).matter).toBe(false);
+  expect(loadConfig({ MATTER: "on" }, []).matter).toBe(true);
+  expect(loadConfig({ MATTER: "on" }, ["--demo"]).matter).toBe(false);
 });
 
 test("reads the Google settings, but never in the demo", () => {

@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build-screens.ts",
     "start": "node --env-file-if-exists=.env server/main.ts",
-    "demo": "npm run build && node server/main.ts --demo"
+    "demo": "npm run build && node server/main.ts --demo",
+    "pair": "node --env-file-if-exists=.env server/matter/pair.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -23,6 +24,8 @@
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
+    "@matter/main": "^0.18.2",
+    "@matter/nodejs": "^0.18.2",
     "fastify": "^5.12.10",
     "google-auth-library": "^11.4.1"
   },
