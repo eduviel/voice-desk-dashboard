@@ -63,8 +63,6 @@ npm test
 npm run typecheck
 ```
 
-The [design document](docs/superpowers/specs/2026-12-28-monitor-design.md) and the [implementation plan](docs/superpowers/plans/2026-12-28-monitor.md) are in Portuguese.
-
 ## License
 
 [MIT](LICENSE)
