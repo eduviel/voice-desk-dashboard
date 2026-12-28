@@ -9,7 +9,10 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build-screens.ts",
+    "start": "node --env-file-if-exists=.env server/main.ts",
+    "demo": "npm run build && node server/main.ts --demo"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

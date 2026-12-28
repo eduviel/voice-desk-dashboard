@@ -1,0 +1,21 @@
+:root {
+  --bg: #0b0d10;
+  --panel: #14181d;
+  --line: #262c34;
+  --text: #f2f4f6;
+  --muted: #98a2ae;
+  --accent: #ffb454;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: none;
+}

@@ -1,0 +1,3 @@
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; }
+#time { font-size: 30vw; font-weight: 600; line-height: 0.9; letter-spacing: -0.04em; }
+#date { font-size: 4.2vw; color: var(--muted); }
