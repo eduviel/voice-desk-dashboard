@@ -7,7 +7,7 @@ export function render(root: HTMLElement, view: View): void {
       element("ul", "upcoming", view.upcoming.map(row)),
       ...(view.staleNotice ? [element("p", "stale", view.staleNotice)] : []),
     ]),
-    month(view.month),
+    element("aside", "month", [element("time", "clock", view.clock), ...month(view.month)]),
   );
 }
 
@@ -28,14 +28,14 @@ function row(item: Item): HTMLElement {
   ]);
 }
 
-function month({ title, weeks, today, busyDays }: View["month"]): HTMLElement {
+function month({ title, weeks, today, busyDays }: View["month"]): HTMLElement[] {
   const cells = weeks.flat().map((day) => {
     const cell = element("span", day !== null && busyDays.includes(day) ? "day busy" : "day", String(day ?? ""));
     if (day === today) cell.setAttribute("aria-current", "date");
     return cell;
   });
   const names = ["D", "S", "T", "Q", "Q", "S", "S"].map((name) => element("span", "weekday", name));
-  return element("aside", "month", [element("h2", "", title), element("div", "grid", [...names, ...cells])]);
+  return [element("h2", "", title), element("div", "grid", [...names, ...cells])];
 }
 
 /** Text always goes in as text, so an event title can never become markup. */

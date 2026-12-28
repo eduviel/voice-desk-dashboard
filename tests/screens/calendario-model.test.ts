@@ -109,3 +109,10 @@ test.each([
 ])("last update at %s shows %s", (updatedAt, notice) => {
   expect(view([], NOW, updatedAt).staleNotice).toBe(notice);
 });
+
+test.each([
+  ["2026-12-28T17:18:59Z", "14:18"],
+  ["2026-12-28T03:05:00Z", "00:05"],
+])("at %s the clock reads %s in the calendar's time zone", (now, clock) => {
+  expect(view([], new Date(now)).clock).toBe(clock);
+});

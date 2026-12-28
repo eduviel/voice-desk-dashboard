@@ -39,3 +39,8 @@ test("stale notice appears only when needed, and rendering again replaces the co
   expect(document.querySelector(".stale")).toBeNull();
   expect(document.querySelectorAll(".highlight")).toHaveLength(1);
 });
+
+test("shows the current time", () => {
+  show();
+  expect(document.querySelector(".clock")?.textContent).toBe("14:18");
+});

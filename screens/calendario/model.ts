@@ -9,6 +9,7 @@ export interface Item {
 }
 
 export interface View {
+  clock: string;
   highlight: Item | null;
   upcoming: Item[];
   month: { title: string; weeks: (number | null)[][]; today: number; busyDays: number[] };
@@ -57,6 +58,7 @@ export function buildView(snapshot: CalendarSnapshot, now: Date): View {
   const item = (e: Entry) => toItem(e, clock, time, today);
 
   return {
+    clock: clock.time(time),
     highlight: highlight && item(highlight),
     upcoming: entries.filter((e) => e !== highlight).slice(0, MAX_UPCOMING).map(item),
     month: buildMonth(all, today),

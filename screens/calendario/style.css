@@ -33,10 +33,11 @@ main { display: flex; flex-direction: column; min-width: 0; height: 100vh; paddi
 .stale { padding-top: 1vw; font-size: 1.8vw; color: var(--accent); }
 
 .month { height: 100vh; padding: 3vw 2.4vw; background: var(--panel); border-left: 1px solid var(--line); }
-.month h2 { margin-bottom: 2vw; font-size: 2.8vw; font-weight: 600; }
-.grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 1.4vw; justify-items: center; }
+.clock { display: block; margin-bottom: 1.4vw; font-size: 5.6vw; font-weight: 650; line-height: 1; }
+.month h2 { margin-bottom: 1.4vw; font-size: 2.4vw; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 1vw; justify-items: center; }
 .weekday { font-size: 1.7vw; color: var(--muted); }
-.day { position: relative; width: 4.4vw; height: 5.4vw; font-size: 2.4vw; line-height: 4.4vw; text-align: center; }
+.day { position: relative; width: 4.4vw; height: 5vw; font-size: 2.3vw; line-height: 4.4vw; text-align: center; }
 .day[aria-current] { z-index: 0; font-weight: 700; color: var(--bg); }
 .day[aria-current]::before {
   content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 4.4vw; border-radius: 50%; background: var(--accent);
