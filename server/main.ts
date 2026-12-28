@@ -1,4 +1,7 @@
 import { join } from "node:path";
+import { DemoSource } from "./calendar/demo.ts";
+import { CalendarService } from "./calendar/service.ts";
+import type { CalendarSource } from "./calendar/types.ts";
 import { loadConfig } from "./config.ts";
 import { Core } from "./core/core.ts";
 import { SimulatedDisplay } from "./display/display.ts";
@@ -17,10 +20,27 @@ const core = new Core({
 });
 await core.start();
 
-const app = buildApp({ core, screens, staticDir: join(root, "dist/screens"), token: config.token });
+const noCalendar: CalendarSource = { fetch: () => Promise.reject(new Error("no calendar configured")) };
+const calendar = new CalendarService({
+  source: config.demo ? new DemoSource(config.timezone) : noCalendar,
+  cachePath: join(config.dataDir, "calendar.json"),
+  timezone: config.timezone,
+});
+await calendar.start();
+
+const app = buildApp({
+  core,
+  screens,
+  staticDir: join(root, "dist/screens"),
+  token: config.token,
+  topics: { calendar },
+});
 await app.listen({ host: config.host, port: config.port });
 console.log(`Monitor running at http://localhost:${config.port}${config.demo ? " (demo)" : ""}`);
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
-  process.once(signal, () => void app.close().then(() => process.exit(0)));
+  process.once(signal, () => {
+    calendar.stop();
+    void app.close().then(() => process.exit(0));
+  });
 }
