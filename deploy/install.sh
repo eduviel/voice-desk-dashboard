@@ -31,6 +31,16 @@ Name=Monitor dashboard
 Exec=/bin/bash $root/deploy/kiosk.sh
 DESKTOP
 
+# Lets kiosk.sh hide the mouse cursor.
+command -v wtype >/dev/null || sudo apt-get install -y --no-install-recommends wtype
+rc=~/.config/labwc/rc.xml
+if [ ! -e "$rc" ]; then
+  mkdir -p ~/.config/labwc
+  cp deploy/labwc-rc.xml "$rc"
+elif ! grep -q HideCursor "$rc"; then
+  echo "Note: to hide the mouse cursor, add the keybind from deploy/labwc-rc.xml to $rc"
+fi
+
 # The dashboard decides when to rest: the system must not cut the video signal.
 sudo raspi-config nonint do_blanking 1
 sudo loginctl enable-linger "$USER"

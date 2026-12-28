@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <keyboard>
+    <!-- Pressed by kiosk.sh, so the dashboard shows no mouse cursor. -->
+    <keybind key="W-A-C-h">
+      <action name="HideCursor" />
+    </keybind>
+  </keyboard>
+</labwc_config>
