@@ -1,5 +1,5 @@
 {
-  "name": "monitor",
+  "name": "voice-desk-dashboard",
   "version": "0.1.0",
   "private": true,
   "description": "Voice-controlled desk dashboard for a Raspberry Pi",
@@ -25,5 +25,6 @@
     "@fastify/static": "^11.0.0",
     "fastify": "^5.12.10",
     "google-auth-library": "^11.4.1"
-  }
+  },
+  "license": "MIT"
 }

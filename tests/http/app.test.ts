@@ -23,7 +23,7 @@ async function setup(token?: string) {
   let publish: (v: unknown) => void = () => {};
   const app = buildApp({
     core,
-    screens: [{ id: "relogio", name: "Relógio", alexaName: "Relógio" }],
+    screens: [{ id: "relogio", name: "Relógio", voiceName: "Relógio" }],
     staticDir: join(dir, "static"),
     token,
     topics: {
@@ -78,7 +78,7 @@ test("GET /api/state includes the screens", async () => {
   expect((await app.inject({ url: "/api/state", ...LOCAL })).json()).toEqual({
     screen: "calendario",
     resting: false,
-    screens: [{ id: "relogio", name: "Relógio", alexaName: "Relógio" }],
+    screens: [{ id: "relogio", name: "Relógio", voiceName: "Relógio" }],
   });
 });
 

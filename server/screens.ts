@@ -4,7 +4,7 @@ import { join } from "node:path";
 export interface ScreenInfo {
   id: string;
   name: string;
-  alexaName: string;
+  voiceName: string;
 }
 
 /** Every folder in `dir` is a screen, except those starting with "_". */
@@ -17,11 +17,11 @@ export async function discoverScreens(dir: string): Promise<ScreenInfo[]> {
 async function readScreen(dir: string, id: string): Promise<ScreenInfo> {
   const path = join(dir, id, "screen.json");
   try {
-    const { name, alexaName } = JSON.parse(await readFile(path, "utf8"));
-    if (typeof name !== "string" || typeof alexaName !== "string") {
-      throw new Error('"name" and "alexaName" must be text');
+    const { name, voiceName } = JSON.parse(await readFile(path, "utf8"));
+    if (typeof name !== "string" || typeof voiceName !== "string") {
+      throw new Error('"name" and "voiceName" must be text');
     }
-    return { id, name, alexaName };
+    return { id, name, voiceName };
   } catch (error) {
     throw new Error(`Invalid screen file ${path}: ${(error as Error).message}`);
   }

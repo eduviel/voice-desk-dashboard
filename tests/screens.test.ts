@@ -15,13 +15,13 @@ async function folder(files: Record<string, string>) {
 
 test("lists screens by id and ignores folders starting with _", async () => {
   const dir = await folder({
-    relogio: '{"name":"Relógio","alexaName":"Relógio"}',
-    agenda: '{"name":"Agenda","alexaName":"Agenda"}',
+    relogio: '{"name":"Relógio","voiceName":"Relógio"}',
+    agenda: '{"name":"Agenda","voiceName":"Agenda"}',
     _shell: "{}",
   });
   expect(await discoverScreens(dir)).toEqual([
-    { id: "agenda", name: "Agenda", alexaName: "Agenda" },
-    { id: "relogio", name: "Relógio", alexaName: "Relógio" },
+    { id: "agenda", name: "Agenda", voiceName: "Agenda" },
+    { id: "relogio", name: "Relógio", voiceName: "Relógio" },
   ]);
 });
 

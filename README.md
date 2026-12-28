@@ -1,4 +1,4 @@
-# Monitor
+# Voice Desk Dashboard
 
 A voice-controlled desk dashboard: a 10.1" car monitor driven by a Raspberry Pi 4, with Alexa as the remote.
 
@@ -65,3 +65,7 @@ npm run typecheck
 ```
 
 The [design document](docs/superpowers/specs/2026-12-28-monitor-design.md) and the [implementation plan](docs/superpowers/plans/2026-12-28-monitor.md) are in Portuguese.
+
+## License
+
+[MIT](LICENSE)
