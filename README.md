@@ -2,9 +2,26 @@
 
 A voice-controlled desk dashboard: a 10.1" car monitor driven by a Raspberry Pi 4, with Alexa as the remote.
 
-> **Status: design phase.** Nothing is implemented yet. This README describes the planned first version.
+> **Status: in progress.** The screens and demo mode work. Google Calendar, Alexa, and display control are still to come.
 
-## What it will do
+## Try it
+
+Needs Node.js 24 or later.
+
+```
+npm ci
+npm run demo
+```
+
+Then open http://localhost:8080. To switch screens:
+
+```
+curl -X POST localhost:8080/api/commands -H 'content-type: application/json' -d '{"type":"show","screen":"relogio"}'
+```
+
+Other commands are `{"type":"rest"}`, `{"type":"wake"}`, and the `calendario` screen.
+
+## What the first version will do
 
 - Show the next appointment with a live countdown, plus upcoming events and the month.
 - Pick up events added by voice through Alexa and Google Calendar.

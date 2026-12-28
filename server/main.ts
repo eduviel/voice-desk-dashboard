@@ -14,7 +14,7 @@ const screens = await discoverScreens(join(root, "screens"));
 
 const core = new Core({
   screens: screens.map((screen) => screen.id),
-  defaultScreen: "relogio",
+  defaultScreen: "calendario",
   statePath: join(config.dataDir, "state.json"),
   display: new SimulatedDisplay(),
 });
