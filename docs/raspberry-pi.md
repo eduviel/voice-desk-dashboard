@@ -12,7 +12,7 @@ To update, get the new code and run `install.sh` again.
 | Task | Command |
 |---|---|
 | See the server's status | `systemctl --user status monitor` |
-| Read its log | `journalctl --user -u monitor` |
+| Read its log | `journalctl _SYSTEMD_USER_UNIT=monitor.service` |
 | Restart it | `systemctl --user restart monitor` |
 | Rest | `curl -X POST localhost:8080/api/commands -H 'content-type: application/json' -d '{"type":"rest"}'` |
 
