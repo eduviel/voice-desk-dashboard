@@ -22,3 +22,11 @@ test("demo ignores personal settings and stays on this computer", () => {
 test.each([{ PORT: "abc" }, { PORT: "70000" }, { TIMEZONE: "Mars/Base" }])("rejects %j by name", (env) => {
   expect(() => loadConfig(env, [])).toThrow(Object.keys(env)[0]);
 });
+
+test("reads the Google settings, but never in the demo", () => {
+  const env = { GOOGLE_CALENDAR_ID: "me@example.com", GOOGLE_KEY_FILE: "/k.json" };
+  expect(loadConfig(env, []).google).toEqual({ calendarId: "me@example.com", keyFile: "/k.json" });
+  expect(loadConfig({ GOOGLE_CALENDAR_ID: "me@example.com" }, []).google?.keyFile).toBe("./secrets/google.json");
+  expect(loadConfig({}, []).google).toBeUndefined();
+  expect(loadConfig(env, ["--demo"]).google).toBeUndefined();
+});

@@ -5,6 +5,7 @@ export interface Config {
   token: string | undefined;
   timezone: string;
   demo: boolean;
+  google: { calendarId: string; keyFile: string } | undefined;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv, argv: string[]): Config {
@@ -25,5 +26,9 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: string[]): Config {
     token: demo ? undefined : env.MONITOR_TOKEN || undefined,
     timezone,
     demo,
+    google:
+      !demo && env.GOOGLE_CALENDAR_ID
+        ? { calendarId: env.GOOGLE_CALENDAR_ID, keyFile: env.GOOGLE_KEY_FILE || "./secrets/google.json" }
+        : undefined,
   };
 }

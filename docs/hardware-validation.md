@@ -10,4 +10,6 @@ Tested on 2026-12-28 with a Raspberry Pi 4 Model B (8 GB), Raspberry Pi OS 64-bi
 
 **Consequence:** resting keeps the signal on and shows a fully black page. The backlight stays on. Turning it off for real would need cutting the monitor's power with a relay or smart plug.
 
-Still to test: Alexa writing to Google Calendar, and pairing with virtual Matter outlets.
+Alexa writes events added by voice to Google Calendar: confirmed.
+
+Still to test: pairing with virtual Matter outlets.

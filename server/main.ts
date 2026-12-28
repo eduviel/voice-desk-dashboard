@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { DemoSource } from "./calendar/demo.ts";
+import { GoogleSource, googleRequest } from "./calendar/google.ts";
 import { CalendarService } from "./calendar/service.ts";
 import type { CalendarSource } from "./calendar/types.ts";
 import { loadConfig } from "./config.ts";
@@ -20,9 +21,17 @@ const core = new Core({
 });
 await core.start();
 
-const noCalendar: CalendarSource = { fetch: () => Promise.reject(new Error("no calendar configured")) };
+function calendarSource(): CalendarSource {
+  const { demo, google, timezone } = config;
+  if (demo) return new DemoSource(timezone);
+  if (google) {
+    return new GoogleSource({ calendarId: google.calendarId, timezone, request: googleRequest(google.keyFile) });
+  }
+  return { fetch: () => Promise.reject(new Error("GOOGLE_CALENDAR_ID is not set")) };
+}
+
 const calendar = new CalendarService({
-  source: config.demo ? new DemoSource(config.timezone) : noCalendar,
+  source: calendarSource(),
   cachePath: join(config.dataDir, "calendar.json"),
   timezone: config.timezone,
 });
