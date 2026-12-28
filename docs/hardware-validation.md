@@ -12,4 +12,4 @@ Tested on 2026-12-28 with a Raspberry Pi 4 Model B (8 GB), Raspberry Pi OS 64-bi
 
 Alexa writes events added by voice to Google Calendar: confirmed.
 
-Still to test: pairing with virtual Matter outlets.
+Alexa pairs with the Pi's virtual Matter outlets, and routines switch screens through them: confirmed.

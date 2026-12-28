@@ -4,8 +4,6 @@ A voice-controlled desk dashboard: a 10.1" car monitor driven by a Raspberry Pi 
 
 ![Calendar screen with the next appointment, a countdown, and the month](docs/images/calendar.png)
 
-> **Status: in progress.** The dashboard runs on the Pi and shows a real Google Calendar, including events added by voice. Next: switching screens by voice, through Matter.
-
 ## Try it
 
 Needs Node.js 24 or later.
@@ -27,7 +25,7 @@ Other commands are `{"type":"rest"}`, `{"type":"wake"}`, and the `calendario` sc
 
 - Shows the next appointment with a live countdown, plus upcoming events and the month.
 - Picks up events added by voice through Alexa and Google Calendar within seconds.
-- Switches screens, rests, or wakes over HTTP. *Voice commands are in progress.*
+- Switches screens, rests, or wakes by voice, or over HTTP. Tested with Alexa; other Matter controllers should work too.
 - Keeps showing the last known events during an outage, and says how old they are.
 - Runs in demo mode with fictional events, with no Raspberry Pi, Alexa, or Google account needed.
 
@@ -54,6 +52,7 @@ PC ───────────HTTP────┴────────�
 
 - [Raspberry Pi](docs/raspberry-pi.md)
 - [Google Calendar](docs/google-calendar-setup.md)
+- [Voice commands with Alexa](docs/alexa-setup.md)
 
 To add a screen, create a folder in `screens/` with a `screen.json`, an `index.html`, and a `main.ts`. The server finds it on the next start.
 
